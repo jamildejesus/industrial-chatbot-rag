@@ -1,0 +1,37 @@
+/* El tema de Angular Material se carga desde angular.json (azure-blue.css prebuilt) */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background-color: #f5f5f5;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1565c0;
+  border-radius: 3px;
+}
+
+.chip-high {
+  background-color: #c8e6c9 !important;
+  color: #1b5e20 !important;
+}
+
+.chip-medium {
+  background-color: #fff9c4 !important;
+  color: #f57f17 !important;
+}
+
+.chip-low {
+  background-color: #ffccbc !important;
+  color: #bf360c !important;
+}

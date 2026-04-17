@@ -1,0 +1,134 @@
+<div class="chat-container">
+
+  <!-- Header -->
+  <mat-card class="chat-header">
+    <mat-card-content>
+      <div class="header-content">
+        <div class="header-info">
+          <mat-icon class="header-icon">precision_manufacturing</mat-icon>
+          <div>
+            <h1 class="header-title">Asistente Técnico Industrial</h1>
+            <p class="header-subtitle">Sistema RAG · Base de Conocimiento Validada</p>
+          </div>
+        </div>
+        <button mat-icon-button (click)="clearChat()" matTooltip="Limpiar conversación" color="primary">
+          <mat-icon>delete_sweep</mat-icon>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Message Area -->
+  <div class="messages-area" #messageContainer>
+
+    @for (message of messages; track message.id) {
+      <div class="message-wrapper" [class]="'message-wrapper--' + message.role">
+
+        <!-- Assistant / Error Messages -->
+        @if (message.role === 'assistant' || message.role === 'error') {
+          <div class="message-avatar" [class.error-avatar]="message.role === 'error'">
+            <mat-icon>{{ message.role === 'error' ? 'error_outline' : 'smart_toy' }}</mat-icon>
+          </div>
+          <div class="message-bubble" [class]="'message-bubble--' + message.role">
+
+            @if (message.isLoading) {
+              <div class="loading-container">
+                <mat-spinner diameter="20"></mat-spinner>
+                <span>Analizando base de conocimiento...</span>
+              </div>
+            } @else {
+              <div class="message-content" [innerHTML]="formatContent(message.content)"></div>
+
+              @if (message.sources && message.sources.length > 0) {
+                <mat-expansion-panel class="sources-panel">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <mat-icon class="sources-icon">source</mat-icon>
+                      Fuentes recuperadas ({{ message.sources.length }})
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <div class="sources-list">
+                    @for (source of message.sources; track source.problema) {
+                      <div class="source-item">
+                        <mat-icon class="source-icon">article</mat-icon>
+                        <span class="source-problem">{{ source.problema }}</span>
+                        <mat-chip [class]="getSimilarityClass(source.similarityScore)">
+                          {{ formatScore(source.similarityScore) }}
+                        </mat-chip>
+                      </div>
+                    }
+                  </div>
+                </mat-expansion-panel>
+              }
+
+              <span class="message-time">{{ message.timestamp | date:'HH:mm' }}</span>
+            }
+          </div>
+        }
+
+        <!-- User Messages -->
+        @if (message.role === 'user') {
+          <div class="message-bubble message-bubble--user">
+            <div class="message-content">{{ message.content }}</div>
+            <span class="message-time">{{ message.timestamp | date:'HH:mm' }}</span>
+          </div>
+          <div class="message-avatar user-avatar">
+            <mat-icon>engineering</mat-icon>
+          </div>
+        }
+
+      </div>
+    }
+
+  </div>
+
+  <!-- Example Questions -->
+  @if (messages.length <= 1) {
+    <div class="examples-area">
+      <p class="examples-label">Ejemplos de consultas:</p>
+      <div class="examples-chips">
+        @for (example of EXAMPLES; track example) {
+          <button mat-stroked-button color="primary" (click)="useExample(example)" class="example-chip">
+            <mat-icon>help_outline</mat-icon>
+            {{ example }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Input Area -->
+  <mat-card class="input-card">
+    <mat-card-content>
+      <div class="input-area">
+        <mat-form-field appearance="outline" class="input-field">
+          <mat-label>Describe el problema técnico...</mat-label>
+          <textarea
+            matInput
+            [(ngModel)]="currentQuestion"
+            (keydown)="onKeyDown($event)"
+            #questionInput
+            rows="2"
+            placeholder="Ej: ¿Por qué la bomba hidráulica pierde presión?"
+            [disabled]="isLoading">
+          </textarea>
+          <mat-hint>Enter para enviar · Shift+Enter para nueva línea</mat-hint>
+        </mat-form-field>
+        <button
+          mat-fab
+          color="primary"
+          (click)="sendMessage()"
+          [disabled]="!currentQuestion.trim() || isLoading"
+          matTooltip="Enviar consulta"
+          class="send-button">
+          @if (isLoading) {
+            <mat-spinner diameter="24" color="accent"></mat-spinner>
+          } @else {
+            <mat-icon>send</mat-icon>
+          }
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+</div>

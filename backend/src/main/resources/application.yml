@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: industrial-chatbot
+
+server:
+  port: ${PORT:8080}
+
+gcp:
+  project-id: ${GCP_PROJECT_ID:your-gcp-project-id}
+  location: ${GCP_LOCATION:us-central1}
+  bucket-name: ${GCS_BUCKET_NAME:industrial-knowledge-bucket}
+  excel-filename: ${EXCEL_FILENAME:industrial_knowledge.xlsx}
+  firestore:
+    collection: ${FIRESTORE_COLLECTION:knowledge_entries}
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+
+vertex-ai:
+  embedding-model: ${EMBEDDING_MODEL:text-embedding-004}
+  gemini-model: ${GEMINI_MODEL:gemini-2.0-flash}
+  max-output-tokens: ${MAX_OUTPUT_TOKENS:2048}
+  temperature: ${TEMPERATURE:0.1}
+  top-k: ${TOP_K:3}
+
+logging:
+  level:
+    com.lauria.chatbot: DEBUG
+    com.google.cloud: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
